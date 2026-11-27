@@ -9,7 +9,7 @@
 .grow{display:flex;gap:8px;margin-top:10px}.grow button{flex:1}
 #gate textarea{width:100%;box-sizing:border-box;background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:10px;font:12px Consolas,ui-monospace,monospace;resize:vertical}
 .gb,.gb2{border:0;border-radius:10px;padding:12px 14px;font:600 15px system-ui,sans-serif;cursor:pointer}.gb{background:#f97316;color:#fff}.gb2{background:#273449;color:#e2e8f0}.gb:disabled{opacity:.6}
-#gms{margin-top:10px;min-height:1px;font-size:14px}.ger{color:#f87171}.gok{color:#4ade80}.gf{display:block;text-align:center;color:#64748b}</style><style>.gb2{background:#3b4a61!important}</style><style id="appcss"></style></head>
+#gms{margin-top:10px;min-height:1px;font-size:14px}.ger{color:#f87171}.gok{color:#4ade80}.gf{display:block;text-align:center;color:#64748b}.gdl{display:flex;align-items:center;justify-content:center;gap:9px;background:#000;color:#fff;border:1px solid #475569;border-radius:12px;padding:8px 10px;font:600 16px system-ui,sans-serif;cursor:pointer;text-align:left;line-height:1.1}.gdl small{display:block;font-size:10px;font-weight:400;color:#cbd5e1}.gdh{margin-top:10px;background:#0b1220;border-radius:10px;padding:10px 12px;font-size:14px}.gdh b{display:inline;margin:0}.gdh ol{margin:6px 0;padding-left:20px}</style><style>.gb2{background:#3b4a61!important}</style><style id="appcss"></style></head>
 <body><div id="gate"><div style="padding:60px 0;text-align:center;color:#64748b;font:15px system-ui">Cargando…</div></div><div id="appRoot"></div>
 
 <script>(()=>{'use strict';
@@ -18,6 +18,11 @@ const GID='526103405019-j84ievbij318a68vr130l4slj5gk9h54.apps.googleusercontent.
 const GSCOPE='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
 const CH='0123456789ABCDEFGHJKMNPQRSTVWXYZ',te=new TextEncoder(),td=new TextDecoder();
 const g=id=>document.getElementById(id);
+let BIP=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e});
+const STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const AICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="#3ddc84"><path d="M17.6 9.48l1.84-3.18a.38.38 0 00-.66-.38l-1.86 3.22a11.4 11.4 0 00-9.84 0L5.22 5.92a.38.38 0 00-.66.38L6.4 9.48A10.8 10.8 0 001 18h22a10.8 10.8 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>';
+const IICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3" stroke-linecap="round"/></svg>';
 class LErr extends Error{}
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return unb64(s)};
@@ -153,7 +158,10 @@ function gateUI(did,msg){
     <details class="gs" style="padding:10px 14px"><summary style="cursor:pointer;color:#94a3b8">Licencia por dispositivo (código)</summary>
       <div class="gid" id="gid" style="margin-top:10px">${id}</div>
       <div class="grow"><button class="gb2" id="gcp">Copiar código</button><button class="gb2" id="gsh">Compartir</button></div>
-      <small>Solo si te pidieron el código de este dispositivo.</small></details></div>`;
+      <small>Solo si te pidieron el código de este dispositivo.</small></details>
+    ${STANDALONE?'':`<div class="gs"><b>📲 Descarga la app en tu teléfono</b>
+      <div class="grow"><button class="gdl" id="gdi">${IICON}<span><small>Descargar para</small>iPhone</span></button><button class="gdl" id="gda">${AICON}<span><small>Descargar para</small>Android</span></button></div>
+      <div id="gdh" class="gdh" style="display:none"></div></div>`}</div>`;
   const note=(t,ok,el)=>{const e=g(el||'gms');e.textContent=t;e.className=ok?'gok':'ger';e.style.marginTop='8px'};
   if(msg)note(msg,false,'gms1');
   const busy=(b,on,txt)=>{const e=g(b);e.disabled=on;if(txt)e.innerHTML=txt};
@@ -186,6 +194,10 @@ function gateUI(did,msg){
   g('gcp').onclick=()=>copy(id).then(()=>alertOk('Código copiado ✔'),()=>{const r=document.createRange();r.selectNodeContents(g('gid'));const s=getSelection();s.removeAllRanges();s.addRange(r)});
   const alertOk=t=>note(t,true,'gms1');
   g('gsh').onclick=()=>{const t='Mi código de dispositivo para Control de Taller: '+id;if(navigator.share)navigator.share({text:t}).catch(()=>{});else copy(t).then(()=>alertOk('Código copiado ✔'),()=>{})};
+  const howI='<b>En iPhone / iPad:</b><ol><li>Abre este enlace en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (cuadro con flecha ↑) abajo.</li><li>Elige <b>"Agregar a inicio"</b> y toca <b>Agregar</b>.</li></ol>Quedará el ícono de Control de Taller en tu pantalla como una app.';
+  const howA='<b>En Android:</b><ol><li>Abre este enlace en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> (arriba a la derecha).</li><li>Elige <b>"Instalar app"</b> o <b>"Agregar a pantalla principal"</b>.</li></ol>Quedará el ícono de Control de Taller en tu pantalla como una app.';
+  const showH=h=>{const e=g('gdh');e.innerHTML=h+'<div style="margin-top:8px;font-size:12px;color:#94a3b8">Enlace: '+esc(location.href.split('#')[0])+'</div>';e.style.display=''};
+  if(g('gdi')){g('gdi').onclick=()=>showH(howI);g('gda').onclick=async()=>{if(BIP&&!IOS){try{BIP.prompt();await BIP.userChoice}catch(e){}BIP=null}else showH(howA)}}
   g('gps').onclick=()=>navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText().then(t=>{g('gtk').value=t.trim()},()=>note('No se pudo pegar: mantén presionado en el recuadro y elige Pegar')):note('Mantén presionado en el recuadro y elige Pegar');
 }
 
