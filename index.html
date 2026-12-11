@@ -158,14 +158,14 @@ async function openWith(tok,did,email,gs){
 /* botones de descarga (pantalla de licencia y pantalla de usuario/clave) */
 const HOWI='<b>En iPhone / iPad:</b><ol><li>Abre este enlace en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (cuadro con flecha ↑) abajo.</li><li>Elige <b>"Agregar a inicio"</b> y toca <b>Agregar</b>.</li></ol>Quedará el ícono de Control de Taller en tu pantalla como una app.';
 const HOWA='<b>En Android:</b><ol><li>Abre este enlace en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> (arriba a la derecha).</li><li>Elige <b>"Instalar app"</b> o <b>"Agregar a pantalla principal"</b>.</li></ol>Quedará el ícono de Control de Taller en tu pantalla como una app.';
-function dlHTML(){return STANDALONE?'':`<div class="gs gdlbox" style="text-align:left"><b>📲 Descarga la app en tu teléfono</b>
+function dlHTML(){return `<div class="gs gdlbox" style="text-align:left"><b>📲 Descarga la app en tu teléfono</b>
       <div class="grow"><button type="button" class="gdl gdi">${IICON}<span><small>Descargar para</small>iPhone</span></button><button type="button" class="gdl gda">${AICON}<span><small>Descargar para</small>Android</span></button></div>
       <div class="gdh" style="display:none"></div></div>`}
 function dlBind(root){const b=root&&root.querySelector('.gdlbox');if(!b||b.dataset.ok)return;b.dataset.ok=1;
   const show=h=>{const e=b.querySelector('.gdh');e.innerHTML=h+'<div style="margin-top:8px;font-size:12px;color:#94a3b8">Enlace: '+esc(location.href.split('#')[0].split('?')[0])+'</div>';e.style.display=''};
   b.querySelector('.gdi').onclick=()=>show(HOWI);
   b.querySelector('.gda').onclick=async()=>{if(BIP&&!IOS){try{BIP.prompt();await BIP.userChoice}catch(e){}BIP=null}else show(HOWA)};}
-function dlOnLogin(){if(STANDALONE)return;const put=()=>{const u=document.getElementById('lg_u')||document.getElementById('su_u');if(!u)return;
+function dlOnLogin(){const put=()=>{const u=document.getElementById('lg_u')||document.getElementById('su_u');if(!u)return;
   const btn=[...document.querySelectorAll('button')].find(x=>/doLogin|doSetup/.test(x.getAttribute('onclick')||''));const host=(btn&&btn.parentElement)||u.parentElement;
   if(!host||host.querySelector('.gdlbox'))return;const d=document.createElement('div');d.style.marginTop='18px';d.innerHTML=dlHTML();host.appendChild(d);dlBind(d)};
   put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});}
