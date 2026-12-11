@@ -9,7 +9,7 @@
 .grow{display:flex;gap:8px;margin-top:10px}.grow button{flex:1}
 #gate textarea{width:100%;box-sizing:border-box;background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:10px;font:12px Consolas,ui-monospace,monospace;resize:vertical}
 .gb,.gb2{border:0;border-radius:10px;padding:12px 14px;font:600 15px system-ui,sans-serif;cursor:pointer}.gb{background:#f97316;color:#fff}.gb2{background:#273449;color:#e2e8f0}.gb:disabled{opacity:.6}
-#gms{margin-top:10px;min-height:1px;font-size:14px}.ger{color:#f87171}.gok{color:#4ade80}.gf{display:block;text-align:center;color:#64748b}.gdl{display:flex;align-items:center;justify-content:center;gap:9px;background:#000;color:#fff;border:1px solid #475569;border-radius:12px;padding:8px 10px;font:600 16px system-ui,sans-serif;cursor:pointer;text-align:left;line-height:1.1}.gdl small{display:block;font-size:10px;font-weight:400;color:#cbd5e1}.gdh{margin-top:10px;background:#0b1220;border-radius:10px;padding:10px 12px;font-size:14px}.gdh b{display:inline;margin:0}.gdh ol{margin:6px 0;padding-left:20px}</style><style>.gb2{background:#3b4a61!important}</style><style id="appcss"></style></head>
+#gms{margin-top:10px;min-height:1px;font-size:14px}.ger{color:#f87171}.gok{color:#4ade80}.gf{display:block;text-align:center;color:#64748b}.gdlbox{color:#e2e8f0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}.gdl{display:flex;align-items:center;justify-content:center;gap:9px;background:#000;color:#fff;border:1px solid #475569;border-radius:12px;padding:8px 10px;font:600 16px system-ui,sans-serif;cursor:pointer;text-align:left;line-height:1.1}.gdl small{display:block;font-size:10px;font-weight:400;color:#cbd5e1}.gdh{margin-top:10px;background:#0b1220;border-radius:10px;padding:10px 12px;font-size:14px}.gdh b{display:inline;margin:0}.gdh ol{margin:6px 0;padding-left:20px}</style><style>.gb2{background:#3b4a61!important}</style><style id="appcss"></style></head>
 <body><div id="gate"><div style="padding:60px 0;text-align:center;color:#64748b;font:15px system-ui">Cargando…</div></div><div id="appRoot"></div>
 
 <script>(()=>{'use strict';
@@ -126,6 +126,7 @@ function start(app,o,did,email,gs){
   if(gs){try{SY.tok=gs.tok;SY.exp=gs.exp;SY.email=gs.email;SY.on=true}catch(e){}}
   if(neg){try{window.licCard=function(){const L=window.__LIC,d=L.e?Math.ceil((L.e-Date.now())/864e5):null;
     return`<div class="card"><h2>🔑 Licencia</h2><p style="margin:0">Licenciado a: <b>${esc(L.n)}</b><br>${L.e?`Vence: <b>${new Date(L.e).toLocaleDateString('es-VE')}</b> · ${d>0?'quedan '+d+' días':'vencida'}`:'Licencia <b>permanente</b>'}<br><small class="mut">Licencia del negocio, ligada a la cuenta de Google <b>${esc(L.d)}</b>. Cualquier teléfono o PC del negocio entra tocando "Entrar con Google" con esa cuenta.</small></p></div>`}}catch(e){}}
+  try{dlOnLogin()}catch(e){}
   if(o.e)setInterval(async()=>{await kvSet('tl_seen',String(Math.max(+(await kvGet('tl_seen'))||0,Date.now())));if(Date.now()>o.e)location.reload()},60000);
   try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -135,6 +136,21 @@ async function openWith(tok,did,email,gs){
   await kvSet('tl_tok',tok.replace(/\s+/g,''));if(email)await kvSet('tl_lemail',normMail(email));
   start(app,o,did,email,gs);
 }
+
+/* botones de descarga (pantalla de licencia y pantalla de usuario/clave) */
+const HOWI='<b>En iPhone / iPad:</b><ol><li>Abre este enlace en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (cuadro con flecha ↑) abajo.</li><li>Elige <b>"Agregar a inicio"</b> y toca <b>Agregar</b>.</li></ol>Quedará el ícono de Control de Taller en tu pantalla como una app.';
+const HOWA='<b>En Android:</b><ol><li>Abre este enlace en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> (arriba a la derecha).</li><li>Elige <b>"Instalar app"</b> o <b>"Agregar a pantalla principal"</b>.</li></ol>Quedará el ícono de Control de Taller en tu pantalla como una app.';
+function dlHTML(){return STANDALONE?'':`<div class="gs gdlbox" style="text-align:left"><b>📲 Descarga la app en tu teléfono</b>
+      <div class="grow"><button type="button" class="gdl gdi">${IICON}<span><small>Descargar para</small>iPhone</span></button><button type="button" class="gdl gda">${AICON}<span><small>Descargar para</small>Android</span></button></div>
+      <div class="gdh" style="display:none"></div></div>`}
+function dlBind(root){const b=root&&root.querySelector('.gdlbox');if(!b||b.dataset.ok)return;b.dataset.ok=1;
+  const show=h=>{const e=b.querySelector('.gdh');e.innerHTML=h+'<div style="margin-top:8px;font-size:12px;color:#94a3b8">Enlace: '+esc(location.href.split('#')[0].split('?')[0])+'</div>';e.style.display=''};
+  b.querySelector('.gdi').onclick=()=>show(HOWI);
+  b.querySelector('.gda').onclick=async()=>{if(BIP&&!IOS){try{BIP.prompt();await BIP.userChoice}catch(e){}BIP=null}else show(HOWA)};}
+function dlOnLogin(){if(STANDALONE)return;const put=()=>{const u=document.getElementById('lg_u')||document.getElementById('su_u');if(!u)return;
+  const btn=[...document.querySelectorAll('button')].find(x=>/doLogin|doSetup/.test(x.getAttribute('onclick')||''));const host=(btn&&btn.parentElement)||u.parentElement;
+  if(!host||host.querySelector('.gdlbox'))return;const d=document.createElement('div');d.style.marginTop='18px';d.innerHTML=dlHTML();host.appendChild(d);dlBind(d)};
+  put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});}
 
 /* pantalla de inicio / activación */
 function copy(t){return navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()}
@@ -159,9 +175,7 @@ function gateUI(did,msg){
       <div class="gid" id="gid" style="margin-top:10px">${id}</div>
       <div class="grow"><button class="gb2" id="gcp">Copiar código</button><button class="gb2" id="gsh">Compartir</button></div>
       <small>Solo si te pidieron el código de este dispositivo.</small></details>
-    ${STANDALONE?'':`<div class="gs"><b>📲 Descarga la app en tu teléfono</b>
-      <div class="grow"><button class="gdl" id="gdi">${IICON}<span><small>Descargar para</small>iPhone</span></button><button class="gdl" id="gda">${AICON}<span><small>Descargar para</small>Android</span></button></div>
-      <div id="gdh" class="gdh" style="display:none"></div></div>`}</div>`;
+    ${dlHTML()}</div>`;
   const note=(t,ok,el)=>{const e=g(el||'gms');e.textContent=t;e.className=ok?'gok':'ger';e.style.marginTop='8px'};
   if(msg)note(msg,false,'gms1');
   const busy=(b,on,txt)=>{const e=g(b);e.disabled=on;if(txt)e.innerHTML=txt};
@@ -194,10 +208,7 @@ function gateUI(did,msg){
   g('gcp').onclick=()=>copy(id).then(()=>alertOk('Código copiado ✔'),()=>{const r=document.createRange();r.selectNodeContents(g('gid'));const s=getSelection();s.removeAllRanges();s.addRange(r)});
   const alertOk=t=>note(t,true,'gms1');
   g('gsh').onclick=()=>{const t='Mi código de dispositivo para Control de Taller: '+id;if(navigator.share)navigator.share({text:t}).catch(()=>{});else copy(t).then(()=>alertOk('Código copiado ✔'),()=>{})};
-  const howI='<b>En iPhone / iPad:</b><ol><li>Abre este enlace en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (cuadro con flecha ↑) abajo.</li><li>Elige <b>"Agregar a inicio"</b> y toca <b>Agregar</b>.</li></ol>Quedará el ícono de Control de Taller en tu pantalla como una app.';
-  const howA='<b>En Android:</b><ol><li>Abre este enlace en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> (arriba a la derecha).</li><li>Elige <b>"Instalar app"</b> o <b>"Agregar a pantalla principal"</b>.</li></ol>Quedará el ícono de Control de Taller en tu pantalla como una app.';
-  const showH=h=>{const e=g('gdh');e.innerHTML=h+'<div style="margin-top:8px;font-size:12px;color:#94a3b8">Enlace: '+esc(location.href.split('#')[0])+'</div>';e.style.display=''};
-  if(g('gdi')){g('gdi').onclick=()=>showH(howI);g('gda').onclick=async()=>{if(BIP&&!IOS){try{BIP.prompt();await BIP.userChoice}catch(e){}BIP=null}else showH(howA)}}
+  dlBind(g('gate'));
   g('gps').onclick=()=>navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText().then(t=>{g('gtk').value=t.trim()},()=>note('No se pudo pegar: mantén presionado en el recuadro y elige Pegar')):note('Mantén presionado en el recuadro y elige Pegar');
 }
 
